@@ -1,14 +1,13 @@
--- Here be some utility functions
+-- Useful utility functions
 
-local ffi = require("ffi")
 local utf8 = require("utf8")
+local ffi = require("ffi")
+
+local ffi_null = ffi.cast("void*", 0) -- null pointer
 
 -- Windows API helpers
 ffi.cdef([[
-    typedef unsigned short wchar_t;
-    typedef void* HWND;
     typedef void* HANDLE;
-    typedef void* HGLOBAL;
     typedef unsigned int UINT;
     typedef unsigned short WORD;
     typedef unsigned long DWORD;
@@ -47,10 +46,18 @@ ffi.cdef([[
         DWORD cb
     );
     int MultiByteToWideChar(unsigned int CodePage, unsigned long dwFlags,
-        const char* lpMultiByteStr, int cbMultiByte, wchar_t* lpWideCharStr, int cchWideChar);
+        const char* lpMultiByteStr, int cbMultiByte, WORD* lpWideCharStr, int cchWideChar);
     int WideCharToMultiByte(unsigned int CodePage, unsigned long dwFlags,
-        const wchar_t* lpWideCharStr, int cchWideChar, char* lpMultiByteStr, int cbMultiByte,
+        const WORD* lpWideCharStr, int cchWideChar, char* lpMultiByteStr, int cbMultiByte,
         const char* lpDefaultChar, int* lpUsedDefaultChar);
+    BOOL OpenClipboard(HANDLE hWndNewOwner);
+    BOOL CloseClipboard(void);
+    BOOL EmptyClipboard(void);
+    HANDLE SetClipboardData(UINT uFormat, HANDLE hMem);
+    HANDLE GlobalAlloc(UINT uFlags, size_t dwBytes);
+    void* GlobalLock(HANDLE hMem);
+    BOOL GlobalUnlock(HANDLE hMem);
+    HANDLE GlobalFree(HANDLE hMem);
     typedef struct {
         WORD wYear;
         WORD wMonth;
@@ -62,7 +69,23 @@ ffi.cdef([[
         WORD wMilliseconds;
     } SYSTEMTIME;
     void GetLocalTime(SYSTEMTIME* lpSystemTime);
+
+    WORD SetThreadUILanguage(WORD LangId);
+    WORD GetThreadUILanguage(void);
 ]])
+
+
+--- sets the Windows UI language for the current thread
+--- @param lang integer|nil # the language ID to set (default is 0x0409 for English - United States)
+--- @return integer # the previous UI language ID
+function set_UI_language(lang)
+    lang = lang or 0x0409 -- default to English (United States) if not specified
+    print("Windows default UI language: " .. tostring(ffi.C.GetThreadUILanguage()))
+    local prev = ffi.C.SetThreadUILanguage(lang)
+    print("SetThreadUILanguage returned: " .. tostring(prev))
+    print("Current UI language: " .. tostring(ffi.C.GetThreadUILanguage()))
+    return prev
+end
 
 
 --  Substring function which gets a substring of `str` from character indices `start` to `stop`
@@ -95,7 +118,7 @@ function codepage2codepage(str, from_cp, to_cp)
 
     local wchars = ffi.C.MultiByteToWideChar(from_cp, 0, str, len, nil, 0)
     if wchars == 0 then return str end
-    local wbuf = ffi.new("wchar_t[?]", wchars + 1)
+    local wbuf = ffi.new("WORD[?]", wchars + 1)
     ffi.C.MultiByteToWideChar(from_cp, 0, str, len, wbuf, wchars + 1)
 
     local newlen = ffi.C.WideCharToMultiByte(to_cp, 0, wbuf, wchars, nil, 0, nil, nil)
@@ -114,7 +137,7 @@ function utf8_to_wide(text)
         error("Failed to convert UTF-8 path to UTF-16", 2)
     end
 
-    local wide_chars = ffi.new("wchar_t[?]", required_chars)
+    local wide_chars = ffi.new("WORD[?]", required_chars)
     local written_chars = ffi.C.MultiByteToWideChar(65001, 0, text, -1, wide_chars, required_chars)
     if written_chars == 0 then
         error("Failed to write UTF-16 string", 2)
@@ -323,6 +346,16 @@ function print_log(text, console_only)
         if not handle then
             print("[LOG] Failed to create log file: " .. tostring(err))
             return
+        end
+        -- delete oldest log files if more than 10 exist
+        local log_dir = source_dir .. separator .. "_output"
+        local log_files = {}
+        for _, name in ipairs(love.filesystem.getDirectoryItems("_output")) do
+            if name:match("%.log$") then log_files[#log_files + 1] = name end
+        end
+        table.sort(log_files)
+        while #log_files > 10 do
+            os.remove(log_dir .. separator .. table.remove(log_files, 1))
         end
 
         log_file_handle = handle

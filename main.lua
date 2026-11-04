@@ -38,6 +38,8 @@ local MODEL_UPSCALER_PATH = "models/upscale/4x-ClearRealityV1.onnx" -- 8 sec, x4
 -- local MODEL_UPSCALER_PATH = "models/upscale/BSRGANx2.onnx" -- 230 sec, x2, good, fixes JPEG halo, DirectML: 19 sec!!!
 -- local MODEL_UPSCALER_PATH = "models/upscale/BSRNet.onnx" -- 230 sec, x4, good, fixes JPEG halo, DirectML: 21 sec!!!
 -- local MODEL_UPSCALER_PATH = "models/upscale/RealESRGAN_x4plus.onnx" -- 230 sec, x4, average, creates halo inside, DirectML: 19 sec!!!
+-- local MODEL_UPSCALER_PATH = "models/upscale/2x_SAFMN_PureScale.onnx" -- 710 sec, x2, good, DirectML: ? sec
+-- local MODEL_UPSCALER_PATH = "models/upscale/4x_SAFMN_PureScale.onnx" -- ? sec, x4, good, DirectML: 690 sec
 -- local MODEL_UPSCALER_PATH = "models/upscale/realesr-general-wdn-x4v3.onnx" -- 15 sec, x4, good, creates halo inside
 -- local MODEL_UPSCALER_PATH = "models/upscale/up4x_latest_conservative.onnx" -- 20 sec, x4, average
 -- local MODEL_UPSCALER_PATH = "models/upscale/upscale-realplksr-onnx_x4.onnx" -- 190 sec, x4, bad, artifacts, DirectML: 112 sec
@@ -119,6 +121,9 @@ SYSTEM_CODE_PAGE = 1251
 require("libs.errorhandler")
 utf8 = require("utf8")
 require("utils")
+
+set_UI_language() -- switch to English (United States) for error messages
+
 -- Onnx = require("onnx")
 Threading = require("libs.threading")
 CameraMgr = require("libs.CameraMgr.lib.CameraMgr").newManager()

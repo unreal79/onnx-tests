@@ -36,3 +36,8 @@ https://huggingface.co/Kim2091/UltraSharpV2/tree/main:
 
 https://huggingface.co/Kim2091/ClearRealityV1/tree/main/ONNX/fp32:
 4x-ClearRealityV1-fp32-opset17.onnx
+
+
+https://github.com/limitlesslab/AI-upscaling-models/releases
+2x_SAFMN_PureScale.onnx
+4x_SAFMN_PureScale.onnx
