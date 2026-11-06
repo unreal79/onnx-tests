@@ -33,6 +33,48 @@ Inpainting example (took 25 sec):
 
 There are more than 110 example images located in the `_output` folder.
 
+## Upscaling Models Benchmark
+
+Times are measured on the author's machine. `?` means the value was not measured, `—` means DirectML was not tested for that model. `!!!` indicates impressive DirectML speedup.
+
+| Model | Scale | Personal opinion | CPU time, seconds | DirectML time, seconds |
+| --- | --- | --- | --- | --- |
+| 4x-ClearRealityV1 | x4 | ADVANCED | 8 | 3 |
+| 1x-Archivist_Soft | x1 | bad, eats details | 7 | 2 |
+| 1x-Kim2091-DeJpeg-v0 | x1 | good | 36 | 5 |
+| 1x-Restoration-jpg-ESRGAN_64nf_23nb-jpg40_60-vyls | x1 | very good | 200 | 21 !!! |
+| 4xNomos2_hq_mosr_fp32 | x4 | very good, brightens image, creates halo inside | ? | 12 |
+| 4xNomos2_realplksr_dysample_256_fp32_fullyoptimized | x4 | tile visible, ADVANCED | 200 | 120 |
+| 4xNomosWebPhoto_esrgan_fp32_opset17 | x4 | VERY ADVANCED | 260 | 19 !!! |
+| 4xNomosWebPhoto_RealPLKSR | x4 | ADVANCED | 110 | 115 |
+| 4x-ClearRealityV1-fp32-opset17 | x4 | ADVANCED | 8 | 3 |
+| 4x-UltraSharp-fp32-opset17 | x4 | very good, sharp | 220 | 21 !!! |
+| 4x-UltraSharpV2_Lite_fp32_op17 | x4 | ADVANCED, creates halo inside | 110 | 115 |
+| 1x-SuperScale_Alt_RPLKSR_S | x1 | average | 40 | 33 |
+| 4x_foolhardy_Remacri | x4 | good, too sharp, creates halo inside | 220 | 20 !!! |
+| 4x_NMKD-Siax_200k | x4 | very good, too sharp | ? | 19 |
+| 4xPurePhoto-RealPLSKR | x4 | bad, tile visible | 118 | 120 |
+| 4xPurePhoto-Span | x4 | good, darkens image | 8 | 3 |
+| 4xLSDIRCompactv2 | x4 | average, creates halo inside | 8 | — |
+| 4x-UniScale_Restore | x4 | good | 120 | 19 !!! |
+| 4x-UniScaleV2_Sharp | x4 | good | ? | 19 |
+| ArtCNN_R8F64_RGB | x2 | average, creates halo inside | 12 | — |
+| hdrtvnetpp_ensemble_dynamic | x1 | bad - output in BT.2020 color, tile visible | 4 | — |
+| BSRGAN | x4 | good, fixes JPEG halo | 235 | 20 !!! |
+| BSRGANx2 | x2 | good, fixes JPEG halo | 230 | 19 !!! |
+| BSRNet | x4 | good, fixes JPEG halo | 230 | 21 !!! |
+| RealESRGAN_x4plus | x4 | average, creates halo inside | 230 | 19 !!! |
+| 2x_SAFMN_PureScale | x2 | good | 710 | ? |
+| 4x_SAFMN_PureScale | x4 | good | ? | 690 |
+| realesr-general-wdn-x4v3 | x4 | good, creates halo inside | 15 | — |
+| up4x_latest_conservative | x4 | average | 20 | — |
+| upscale-realplksr-onnx_x4 | x4 | bad, artifacts | 190 | 112 |
+| upscayl-remacri-4x | x4 | average, too sharp, creates halo inside | 230 | 20 !!! |
+| waifu2x_vgg7_photo_noise0 | x1 | very good | 4 | — |
+| waifu2x_vgg7_photo_noise3 | x1 | very good | 4 | — |
+| waifu2x_vgg7_photo_scale2x | x1 | very good | 4 | 2 |
+| websr_cnn2x_l_rl | x2 | average, adds JPEG halo | 2 | — |
+
 ## Running the Project
 
 1. Download latest `onnxruntime-win-x64-1.**.zip` and extract `onnxruntime.dll` (for CPU only, not CUDA) from [Microsoft repository](https://github.com/microsoft/onnxruntime/releases) and place it in `onnxruntime` directory.
