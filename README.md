@@ -75,6 +75,76 @@ Times are measured on the author's machine. `?` means the value was not measured
 | waifu2x_vgg7_photo_scale2x | x1 | very good | 4 | 2 |
 | websr_cnn2x_l_rl | x2 | average, adds JPEG halo | 2 | — |
 
+## Inpainting Models Benchmark
+
+Times are measured on the author's machine. `?` means the value was not measured, `—` means DirectML was not tested for that model (or it failed on my machine due to low VRAM), `not supported` means the model is not DirectML-compatible and can only run on CPU.
+
+| Model | Personal opinion | CPU time, seconds | DirectML time, seconds |
+| --- | --- | --- | --- |
+| inpainting_lama_2025jan | — | 25 | not supported |
+| lama_fp32 | — | 29 | not supported |
+| lama_fp16 | — | 10 | not supported |
+| lama-manga-dynamic | — | 25 | — |
+| lama_fp32_js | — | 10 | not supported |
+| lama_1024 | — | 58 | — |
+| lama_2048 | very RAM hungry | 250 | — |
+
+## Background Removal Models Benchmark
+
+Times are measured on the author's machine. `?` means the value was not measured, `—` means DirectML was not tested for that model (or it failed on my machine due to low VRAM). The mask threshold used in the tests is `0.25` (see `BACKGROUND_REMOVAL_THRESHOLD` in `main.lua`).
+
+| Model | Personal opinion | CPU time, seconds | DirectML time, seconds |
+| --- | --- | --- | --- |
+| birefnet-lite-512 | above average RAM hungry | 12 | — |
+| BiRefNet_512x512_fp16 | average RAM hungry | 30 | 20 |
+| BiRefNet_lite | very RAM hungry | 27 | — |
+| birefnet-lite_ | very RAM hungry | 25 | — |
+| BiRefNet_lite_fp16 | very RAM hungry | 28 | — |
+| silueta_320 | — | 3 | — |
+| silueta-fp32 | — | 3 | — |
+| u2net | — | 4 | — |
+| u2netp | — | 1 | — |
+| InSPyReNet | above average RAM hungry | 19 | — |
+| InSPyReNet_fp16 | above average RAM hungry | 27 | — |
+| fey-nobg_fp16 | very RAM hungry | 68 | — |
+| lucida | very RAM hungry | 58 | — |
+| RMBG-2.0_fp16 | very RAM hungry | 49 | — |
+| RMBG-2.0_quantized | very RAM hungry | 51 | — |
+| RMBG-2.0_int8 | very RAM hungry | 110 | — |
+| rmbg_q4f16 | very RAM hungry, requires setting width to 1024 | 130 | — |
+| rmbg-1-4 | very bad result | 5 | — |
+| rmbg-1-4_quantized | very bad result | 5 | — |
+| rmbg | very bad result | 5 | — |
+| quitar_fondo_v2 | very RAM hungry | 31 | — |
+| withoutbg-open-weights | broken - need code rewriting | ? | — |
+| withoutbg-open-weights-backbone | broken - need code rewriting | ? | — |
+| isnet-general-use | broken - need code rewriting | 2 | — |
+
+## Colorizing Models Benchmark
+
+Times are measured on the author's machine on two input images: the small Eiffel Tower image (`assets/eiffel_bw_small.png`, 576x720) and the big one (`assets/eiffel_bw.png`, 982x1228), shown as `small / big`. `?` means the value was not measured, `—` means DirectML was not tested for that model.
+
+| Model | Type | Personal opinion | CPU time (small / big), seconds | DirectML time, seconds |
+| --- | --- | --- | --- | --- |
+| ddcolor-512-fp16 | ddcolor | very good, average RAM hungry | 11 / 16 | wrong colorizing |
+| ddcolor_modelscope | ddcolor | very good, RAM hungry | 17 / 19 | — |
+| ddcolor_artistic | ddcolor | good, but very small bugs, RAM hungry | 17 / 25 | — |
+| ddcolor_paper_tiny | ddcolor | ok, but small bugs | 6 / 6 | — |
+| ddcolor-fp16 | ddcolor | ok, but small bugs | 3 / 3 | — |
+| colorear_v1 | colorize | ok, but big bugs | 3 / 3 | — |
+| ddcolor-large-hq8 | ddcolor | good, but small bugs | 4 / 7 | — |
+| ddcolor-large-int8 | ddcolor | very good, but small bugs | 9 / 9 | — |
+| ddcolor-tiny | ddcolor | ok, but small bugs | 6 / 6 | — |
+| ddcolor_tiny_fp16 | ddcolor | ok, but small bugs | 7 / 8 | — |
+| ddcolor-tiny-fp16 | ddcolor | ok, but small bugs | 7 / 9 | — |
+| photorestore-ddcolor | ddcolor | ok, but small bugs | 7 / 7 | — |
+| ptl1998naganodevall-ddcolor | ddcolor | ok, but small bugs | 3 / 4 | — |
+| DeOldifyArtistic_dyn | deoldify | average RAM hungry | 26 / 97 | 20 |
+| DeOldifyStable_dyn | deoldify | RAM hungry | 33 / 155 | — |
+| DeoldifyVideo_dyn | deoldify | RAM hungry | 32 / 81 | — |
+| deoldify_quantized | deoldify | bad, many bugs everywhere | 4 / 8 | — |
+| manga-colorize-fp16 | colorize | bad, low resolution | 20 / 48 | — |
+
 ## Running the Project
 
 1. Download latest `onnxruntime-win-x64-1.**.zip` and extract `onnxruntime.dll` (for CPU only, not CUDA) from [Microsoft repository](https://github.com/microsoft/onnxruntime/releases) and place it in `onnxruntime` directory.
